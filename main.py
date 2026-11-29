@@ -6,7 +6,7 @@ import customtkinter
 class App(customtkinter.CTk):
     """Window for the app"""
 
-    MAX_TIMERS = 10
+    MAX_TIMERS = 3
 
     def __init__(self):
         super().__init__()
@@ -40,12 +40,20 @@ class TimerRow(customtkinter.CTkFrame):
     def __init__(self, master, time_input):
         """Initializing the class attributes."""
         super().__init__(master)
+        self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
+        self.hours_entry = customtkinter.CTkEntry(self, placeholder_text="Hours")
+        self.minutes_entry = customtkinter.CTkEntry(self, placeholder_text="Minutes")
+        self.seconds_entry = customtkinter.CTkEntry(self, placeholder_text="Seconds")
         self.label = customtkinter.CTkLabel(
             self, text="", corner_radius=8, border_width=2
         )
         self.button = customtkinter.CTkButton(
             self, text="Start", command=self.start_pause
         )
+        self.title_entry.pack()
+        self.hours_entry.pack()
+        self.minutes_entry.pack()
+        self.seconds_entry.pack()
         self.label.pack()
         self.button.pack()
 
