@@ -29,7 +29,7 @@ class App(customtkinter.CTk):
         if self.timer_count >= App.MAX_TIMERS:
             return
 
-        row = TimerRow(self.timer_frame, 10)
+        row = TimerRow(self.timer_frame)
         row.pack()
         self.timer_count += 1
 
@@ -37,7 +37,7 @@ class App(customtkinter.CTk):
 class TimerRow(customtkinter.CTkFrame):
     """Frame that holds timer."""
 
-    def __init__(self, master, time_input):
+    def __init__(self, master):
         """Initializing the class attributes."""
         super().__init__(master)
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
@@ -57,26 +57,36 @@ class TimerRow(customtkinter.CTkFrame):
         self.label.pack()
         self.button.pack()
 
-        self.time_input = time_input
+        self.time_input = 0
         self.remaining = self.time_input
         self.timer_id = None
         self.update_label()
 
     def start_pause(self):
         """Configuration for button behaviour."""
+
         text = self.button.cget("text")
         if text == "Start":
-            self.button.configure(text="Pause")
+            try:
+                self.time_input = self.get_total_seconds()
+
+            except ValueError as error:
+                self.show_error(str(error))
+                return
+
+            self.remaining = self.time_input
             self.update_label()
-            self.timer_id = self.after(1000, self.countdown)
+            self.start_ticking()
+
         elif text == "Pause":
-            self.button.configure(text="Start")
+            self.button.configure(text="Resume")
             self.after_cancel(self.timer_id)
+        elif text == "Resume":
+            self.start_ticking()
         elif text == "Restart":
             self.remaining = self.time_input
             self.update_label()
-            self.button.configure(text="Pause")
-            self.timer_id = self.after(1000, self.countdown)
+            self.start_ticking()
 
     def countdown(self):
         """Counts down ticks."""
@@ -89,10 +99,46 @@ class TimerRow(customtkinter.CTkFrame):
 
         self.timer_id = self.after(1000, self.countdown)
 
+    def text_to_time(self, text):
+        """Takes time from entry and returns it as int"""
+        cleaned = text.strip()
+        if cleaned == "":
+            return 0
+
+        try:
+            number = int(cleaned)
+        except ValueError:
+            raise ValueError("Use digits only")
+
+        if number < 0:
+            raise ValueError("Time can't be negative")
+        return number
+
+    def get_total_seconds(self):
+        """Converts total time from all entries"""
+        hours = self.text_to_time(self.hours_entry.get())
+        minutes = self.text_to_time(self.minutes_entry.get())
+        seconds = self.text_to_time(self.seconds_entry.get())
+
+        total = hours * 3600 + minutes * 60 + seconds
+        if total == 0:
+            raise ValueError("No time was set.")
+
+        return total
+
     def update_label(self):
         """Converts remaining to digital time and then displays it on a label"""
         minutes, seconds = divmod(self.remaining, 60)
         self.label.configure(text=f"{minutes:02d}:{seconds:02d}")
+
+    def show_error(self, message):
+        """Updates label with error text"""
+        self.label.configure(text=message)
+
+    def start_ticking(self):
+        """Starts timer from the last saved tick"""
+        self.button.configure(text="Pause")
+        self.timer_id = self.after(1000, self.countdown)
 
 
 app = App()
