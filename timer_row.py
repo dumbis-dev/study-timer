@@ -1,4 +1,6 @@
 import customtkinter
+import time
+import math
 
 
 class TimerRow(customtkinter.CTkFrame):
@@ -7,6 +9,8 @@ class TimerRow(customtkinter.CTkFrame):
     def __init__(self, master):
         """Initializing the class attributes."""
         super().__init__(master)
+
+        # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
         self.hours_entry = customtkinter.CTkEntry(self, placeholder_text="Hours")
         self.minutes_entry = customtkinter.CTkEntry(self, placeholder_text="Minutes")
@@ -17,6 +21,8 @@ class TimerRow(customtkinter.CTkFrame):
         self.button = customtkinter.CTkButton(
             self, text="Start", command=self.start_pause
         )
+
+        # Packing
         self.title_entry.pack()
         self.hours_entry.pack()
         self.minutes_entry.pack()
@@ -24,9 +30,12 @@ class TimerRow(customtkinter.CTkFrame):
         self.label.pack()
         self.button.pack()
 
+        # Attributes
+        self.deadline = 0
         self.time_input = 0
-        self.remaining = self.time_input
+        self.remaining = 0
         self.timer_id = None
+
         self.update_label()
 
     def start_pause(self):
@@ -41,30 +50,32 @@ class TimerRow(customtkinter.CTkFrame):
                 self.show_error(str(error))
                 return
 
-            self.remaining = self.time_input
-            self.update_label()
+            self.deadline = time.monotonic() + self.time_input
             self.start_ticking()
 
         elif text == "Pause":
             self.button.configure(text="Resume")
             self.after_cancel(self.timer_id)
         elif text == "Resume":
+            self.deadline = time.monotonic() + self.remaining
             self.start_ticking()
         elif text == "Restart":
-            self.remaining = self.time_input
-            self.update_label()
+            self.deadline = time.monotonic() + self.time_input
             self.start_ticking()
 
     def countdown(self):
-        """Counts down ticks."""
-        self.remaining -= 1
-        self.update_label()
+        """Counts down seconds and saves remaining time"""
 
-        if self.remaining == 0:
+        self.remaining = self.deadline - time.monotonic()
+
+        if self.remaining <= 0:
+            self.remaining = 0
+            self.update_label()
             self.button.configure(text="Restart")
             return
 
-        self.timer_id = self.after(1000, self.countdown)
+        self.update_label()
+        self.timer_id = self.after(200, self.countdown)
 
     def text_to_time(self, text):
         """Takes time from entry and returns it as int"""
@@ -95,7 +106,8 @@ class TimerRow(customtkinter.CTkFrame):
 
     def update_label(self):
         """Converts remaining to digital time and then displays it on a label"""
-        minutes, seconds = divmod(self.remaining, 60)
+        rounded_remaining = math.ceil(self.remaining)
+        minutes, seconds = divmod(rounded_remaining, 60)
         self.label.configure(text=f"{minutes:02d}:{seconds:02d}")
 
     def show_error(self, message):
@@ -105,4 +117,4 @@ class TimerRow(customtkinter.CTkFrame):
     def start_ticking(self):
         """Starts timer from the last saved tick"""
         self.button.configure(text="Pause")
-        self.timer_id = self.after(1000, self.countdown)
+        self.countdown()
