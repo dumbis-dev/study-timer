@@ -50,18 +50,17 @@ class TimerRow(customtkinter.CTkFrame):
                 self.show_error(str(error))
                 return
 
-            self.deadline = time.monotonic() + self.time_input
-            self.start_ticking()
+            self.start_ticking(self.time_input)
 
         elif text == "Pause":
+            self.remaining = max(0, self.deadline - time.monotonic())
+            self.update_label()
             self.button.configure(text="Resume")
             self.after_cancel(self.timer_id)
         elif text == "Resume":
-            self.deadline = time.monotonic() + self.remaining
-            self.start_ticking()
+            self.start_ticking(self.remaining)
         elif text == "Restart":
-            self.deadline = time.monotonic() + self.time_input
-            self.start_ticking()
+            self.start_ticking(self.time_input)
 
     def countdown(self):
         """Counts down seconds and saves remaining time"""
@@ -114,7 +113,8 @@ class TimerRow(customtkinter.CTkFrame):
         """Updates label with error text"""
         self.label.configure(text=message)
 
-    def start_ticking(self):
-        """Starts timer from the last saved tick"""
+    def start_ticking(self, seconds):
+        """Saves new deadline and starts timer from the last saved remaining"""
+        self.deadline = time.monotonic() + seconds
         self.button.configure(text="Pause")
         self.countdown()
