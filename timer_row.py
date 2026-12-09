@@ -106,8 +106,9 @@ class TimerRow(customtkinter.CTkFrame):
     def update_label(self):
         """Converts remaining to digital time and then displays it on a label"""
         rounded_remaining = math.ceil(self.remaining)
-        minutes, seconds = divmod(rounded_remaining, 60)
-        self.label.configure(text=f"{minutes:02d}:{seconds:02d}")
+        hours, remainder = divmod(rounded_remaining, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.label.configure(text=f"{hours:02d}:{minutes:02d}:{seconds:02d}")
 
     def show_error(self, message):
         """Updates label with error text"""
