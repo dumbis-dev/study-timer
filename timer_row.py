@@ -1,6 +1,15 @@
 import customtkinter
 import time
 import math
+import re
+
+BARE_NUMBER = r"\d+"
+FULL_INPUT = (
+    r"(?:\s*\d+\s*" r"(?:h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?))+\s*"
+)
+ONE_PIECE = r"(\d+)\s*([a-z]+)"
+SECONDS_PER_UNIT = {"h": 3600, "m": 60, "s": 1}
+MAX_SECONDS = 99 * 3600 + 59 * 60 + 59
 
 
 class TimerRow(customtkinter.CTkFrame):
@@ -31,6 +40,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.time_input = 0
         self.remaining = 0
         self.timer_id = None
+        self.timer_state = None
 
         self.update_label()
 
@@ -72,32 +82,31 @@ class TimerRow(customtkinter.CTkFrame):
         self.update_label()
         self.timer_id = self.after(200, self.countdown)
 
-    def text_to_time(self, text):
-        """Takes time from entry and returns it as int"""
-        cleaned = text.strip()
-        if cleaned == "":
-            return 0
-
-        try:
-            number = int(cleaned)
-        except ValueError:
-            raise ValueError("Use digits only")
-
-        if number < 0:
-            raise ValueError("Time can't be negative")
-        return number
-
     def get_total_seconds(self):
-        """Converts total time from all entries"""
-        # hours = self.text_to_time(self.hours_entry.get())
-        minutes = self.text_to_time(self.time_entry.get())
-        # seconds = self.text_to_time(self.seconds_entry.get())
-
-        # total = hours * 3600 + minutes * 60 + seconds
-        total = minutes * 60
-        if total == 0:
+        """Parses the time entry ('25', '1h20m', '10 min 30 s') into seconds."""
+        text = self.time_entry.get().strip()
+        if text == "":
             raise ValueError("No time was set.")
 
+        if re.fullmatch(BARE_NUMBER, text):
+            total = int(text) * 60
+        else:
+            if not re.fullmatch(FULL_INPUT, text, re.IGNORECASE):
+                raise ValueError("Try 25, 1h20m or 10min 30s")
+
+            total = 0
+            seen = set()
+            for number, unit_word in re.findall(ONE_PIECE, text, re.IGNORECASE):
+                unit = unit_word[0].lower()
+                if unit in seen:
+                    raise ValueError("Use each unit only once")
+                seen.add(unit)
+                total += int(number) * SECONDS_PER_UNIT[unit]
+
+        if total == 0:
+            raise ValueError("No time was set.")
+        if total > MAX_SECONDS:
+            raise ValueError("Maximum time is 99:59:59")
         return total
 
     def update_label(self):
