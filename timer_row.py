@@ -12,9 +12,7 @@ class TimerRow(customtkinter.CTkFrame):
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
-        self.hours_entry = customtkinter.CTkEntry(self, placeholder_text="Hours")
-        self.minutes_entry = customtkinter.CTkEntry(self, placeholder_text="Minutes")
-        self.seconds_entry = customtkinter.CTkEntry(self, placeholder_text="Seconds")
+        self.time_entry = customtkinter.CTkEntry(self, placeholder_text="Minutes")
         self.label = customtkinter.CTkLabel(
             self, text="", corner_radius=8, border_width=2
         )
@@ -24,9 +22,7 @@ class TimerRow(customtkinter.CTkFrame):
 
         # Packing
         self.title_entry.pack()
-        self.hours_entry.pack()
-        self.minutes_entry.pack()
-        self.seconds_entry.pack()
+        self.time_entry.pack()
         self.label.pack()
         self.button.pack()
 
@@ -93,11 +89,12 @@ class TimerRow(customtkinter.CTkFrame):
 
     def get_total_seconds(self):
         """Converts total time from all entries"""
-        hours = self.text_to_time(self.hours_entry.get())
-        minutes = self.text_to_time(self.minutes_entry.get())
-        seconds = self.text_to_time(self.seconds_entry.get())
+        # hours = self.text_to_time(self.hours_entry.get())
+        minutes = self.text_to_time(self.time_entry.get())
+        # seconds = self.text_to_time(self.seconds_entry.get())
 
-        total = hours * 3600 + minutes * 60 + seconds
+        # total = hours * 3600 + minutes * 60 + seconds
+        total = minutes * 60
         if total == 0:
             raise ValueError("No time was set.")
 
