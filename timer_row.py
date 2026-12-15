@@ -11,6 +11,13 @@ ONE_PIECE = r"(\d+)\s*([a-z]+)"
 SECONDS_PER_UNIT = {"h": 3600, "m": 60, "s": 1}
 MAX_SECONDS = 99 * 3600 + 59 * 60 + 59
 
+STATE_DICT = {
+    "idle": "Start",
+    "running": "Pause",
+    "paused": "Resume",
+    "finished": "Restart",
+}
+
 
 class TimerRow(customtkinter.CTkFrame):
     """Frame that holds timer."""
@@ -19,22 +26,6 @@ class TimerRow(customtkinter.CTkFrame):
         """Initializing the class attributes."""
         super().__init__(master)
 
-        # Entries, labels, buttons
-        self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
-        self.time_entry = customtkinter.CTkEntry(self, placeholder_text="Minutes")
-        self.label = customtkinter.CTkLabel(
-            self, text="", corner_radius=8, border_width=2
-        )
-        self.button = customtkinter.CTkButton(
-            self, text="Start", command=self.start_pause
-        )
-
-        # Packing
-        self.title_entry.pack()
-        self.time_entry.pack()
-        self.label.pack()
-        self.button.pack()
-
         # Attributes
         self.deadline = 0
         self.time_input = 0
@@ -42,31 +33,71 @@ class TimerRow(customtkinter.CTkFrame):
         self.timer_id = None
         self.timer_state = None
 
+        # Entries, labels, buttons
+        self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
+        self.time_entry = customtkinter.CTkEntry(
+            self, placeholder_text="Set your time here"
+        )
+        self.label = customtkinter.CTkLabel(
+            self, text="", corner_radius=8, border_width=2
+        )
+        self.button = customtkinter.CTkButton(
+            self, text="", command=self.on_button_click
+        )
+        self.set_timer_state("idle")
+
+        # Packing
+        self.title_entry.pack()
+        self.time_entry.pack()
+        self.label.pack()
+        self.button.pack()
+
         self.update_label()
 
-    def start_pause(self):
+    def set_timer_state(self, new_state):
+        self.timer_state = new_state
+        self.button.configure(text=STATE_DICT[new_state])
+
+    def on_button_click(self):
         """Configuration for button behaviour."""
 
-        text = self.button.cget("text")
-        if text == "Start":
-            try:
-                self.time_input = self.get_total_seconds()
+        if self.timer_state == "idle":
+            self.start()
 
-            except ValueError as error:
-                self.show_error(str(error))
-                return
+        elif self.timer_state == "running":
+            self.pause()
 
-            self.start_ticking(self.time_input)
+        elif self.timer_state == "paused":
+            self.resume()
 
-        elif text == "Pause":
-            self.remaining = max(0, self.deadline - time.monotonic())
-            self.update_label()
-            self.button.configure(text="Resume")
-            self.after_cancel(self.timer_id)
-        elif text == "Resume":
-            self.start_ticking(self.remaining)
-        elif text == "Restart":
-            self.start_ticking(self.time_input)
+        elif self.timer_state == "finished":
+            self.restart()
+
+    def start(self):
+        """Checks input and starts timer"""
+        try:
+            self.time_input = self.get_total_seconds()
+
+        except ValueError as error:
+            self.show_error(str(error))
+            return
+
+        self.start_ticking(self.time_input)
+
+    def pause(self):
+        """Pauses timer and saves time left"""
+        self.remaining = max(0, self.deadline - time.monotonic())
+        self.update_label()
+        self.after_cancel(self.timer_id)
+        self.set_timer_state("paused")
+
+    def resume(self):
+        """Resumes timer"""
+        self.start_ticking(self.remaining)
+
+    def restart(self):
+        """Restarts timer"""
+        self.start_ticking(self.time_input)
 
     def countdown(self):
         """Counts down seconds and saves remaining time"""
@@ -76,7 +107,7 @@ class TimerRow(customtkinter.CTkFrame):
         if self.remaining <= 0:
             self.remaining = 0
             self.update_label()
-            self.button.configure(text="Restart")
+            self.set_timer_state("finished")
             return
 
         self.update_label()
@@ -123,5 +154,5 @@ class TimerRow(customtkinter.CTkFrame):
     def start_ticking(self, seconds):
         """Saves new deadline and starts timer from the last saved remaining"""
         self.deadline = time.monotonic() + seconds
-        self.button.configure(text="Pause")
+        self.set_timer_state("running")
         self.countdown()
