@@ -57,7 +57,7 @@ class TimerRow(customtkinter.CTkFrame):
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
         self.time_entry = customtkinter.CTkEntry(
-            self, placeholder_text="Set your time here"
+            self, placeholder_text="Set your time here", justify="center"
         )
         self.label = customtkinter.CTkLabel(
             self, text="", corner_radius=8, border_width=2
@@ -72,8 +72,6 @@ class TimerRow(customtkinter.CTkFrame):
         self.time_entry.pack()
         self.label.pack()
         self.button.pack()
-
-        self.update_label()
 
     def set_timer_state(self, new_state):
         self.timer_state = new_state
@@ -166,6 +164,11 @@ class TimerRow(customtkinter.CTkFrame):
         rounded_remaining = math.ceil(self.remaining)
         text = format_time(rounded_remaining)
         self.label.configure(text=text)
+
+        entry_state = self.time_entry.cget("state")
+        self.time_entry.configure(state="normal")
+        self.time_entry.set(text)
+        self.time_entry.configure(state=entry_state)
 
     def show_error(self, message):
         """Updates label with error text"""
