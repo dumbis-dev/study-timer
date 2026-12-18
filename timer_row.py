@@ -74,6 +74,10 @@ class TimerRow(customtkinter.CTkFrame):
         self.button.pack()
 
     def set_timer_state(self, new_state):
+        if new_state == "running":
+            self.time_entry.configure(state="disabled")
+        else:
+            self.time_entry.configure(state="normal")
         self.timer_state = new_state
         self.button.configure(text=STATE_DICT[new_state])
 
