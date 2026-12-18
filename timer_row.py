@@ -19,6 +19,27 @@ STATE_DICT = {
 }
 
 
+def format_time(rounded_remaining):
+    """Formats remaining seconds to a text"""
+    parts = []
+    hours, remainder = divmod(rounded_remaining, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    if hours:
+        parts.append(f"{hours}h")
+    if minutes:
+        parts.append(f"{minutes}m")
+    if seconds:
+        parts.append(f"{seconds}s")
+
+    if parts:
+        text = " ".join(parts)
+    else:
+        text = "0s"
+
+    return text
+
+
 class TimerRow(customtkinter.CTkFrame):
     """Frame that holds timer."""
 
@@ -143,9 +164,8 @@ class TimerRow(customtkinter.CTkFrame):
     def update_label(self):
         """Converts remaining to digital time and then displays it on a label"""
         rounded_remaining = math.ceil(self.remaining)
-        hours, remainder = divmod(rounded_remaining, 3600)
-        minutes, seconds = divmod(remainder, 60)
-        self.label.configure(text=f"{hours:02d}:{minutes:02d}:{seconds:02d}")
+        text = format_time(rounded_remaining)
+        self.label.configure(text=text)
 
     def show_error(self, message):
         """Updates label with error text"""
