@@ -1,3 +1,5 @@
+from tkinter import Button
+
 import customtkinter
 import time
 import math
@@ -71,7 +73,7 @@ class TimerRow(customtkinter.CTkFrame):
         # Bindings
         self.time_entry.bind("<FocusIn>", self.on_focus_in)
         self.time_entry.bind("<FocusOut>", self.on_focus_out)
-        # self.time_entry.bind("<KeyRelease>", self.on_key_release)
+        self.time_entry.bind("<KeyRelease>", self.on_key_release)
 
         # Packing
         self.title_entry.pack()
@@ -80,27 +82,31 @@ class TimerRow(customtkinter.CTkFrame):
         self.button.pack()
 
     def set_timer_state(self, new_state):
+        """Decides if entry is editable or not"""
         if new_state == "running":
             self.time_entry.configure(state="disabled")
         else:
             self.time_entry.configure(state="normal")
         self.timer_state = new_state
-        self.button.configure(text=STATE_DICT[new_state])
+        self.button_refresh(self.timer_state)
 
     def on_button_click(self):
         """Configuration for button behaviour."""
 
-        if self.timer_state == "idle":
+        if self.is_entry_edited():
             self.start()
+        else:
+            if self.timer_state == "idle":
+                self.start()
 
-        elif self.timer_state == "running":
-            self.pause()
+            elif self.timer_state == "running":
+                self.pause()
 
-        elif self.timer_state == "paused":
-            self.resume()
+            elif self.timer_state == "paused":
+                self.resume()
 
-        elif self.timer_state == "finished":
-            self.restart()
+            elif self.timer_state == "finished":
+                self.restart()
 
     def start(self):
         """Checks input and starts timer"""
@@ -205,7 +211,28 @@ class TimerRow(customtkinter.CTkFrame):
             and self.last_input
         ):
             self.time_entry.set(self.last_input)
+            self.button_refresh(self.timer_state)
 
-    # def on_key_release(self, event):
-    #     print(self.timer_state)
-    #     print(self.time_entry.get())
+    def is_entry_edited(self):
+        """Checks if entry has been edited or not"""
+        if self.timer_state != "running":
+            if self.time_entry.get() and self.time_entry.get() != self.last_input:
+                return True
+            else:
+                return False
+
+    def button_refresh(self, timer_state):
+        """Refreshes button if the entry has been edited"""
+        if self.is_entry_edited():
+            self.button.configure(text="Start")
+        else:
+            self.button.configure(text=STATE_DICT[timer_state])
+
+    def on_key_release(self, event):
+        """Refreshes button as user types"""
+        self.button_refresh(self.timer_state)
+
+    # def on_escape_press(self, event):
+    #     """Shortcut for restoring original last input when editing"""
+    #     if self.timer_state != "running":
+    #         self.time_entry.set(self.last_input)
