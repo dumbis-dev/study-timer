@@ -54,6 +54,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.timer_id = None
         self.timer_state = None
         self.last_input = ""
+        self.error_shown = False
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
@@ -188,7 +189,7 @@ class TimerRow(customtkinter.CTkFrame):
 
     def show_error(self, message):
         """Updates label with error text"""
-        self.label.configure(text=message)
+        self.label.configure(text=message, text_color="red")
 
     def start_ticking(self, seconds):
         """Saves new deadline and starts timer from the last saved remaining"""
