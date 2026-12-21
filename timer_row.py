@@ -53,6 +53,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.remaining = 0
         self.timer_id = None
         self.timer_state = None
+        self.last_input = ""
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
@@ -66,6 +67,11 @@ class TimerRow(customtkinter.CTkFrame):
             self, text="", command=self.on_button_click
         )
         self.set_timer_state("idle")
+
+        # Bindings
+        self.time_entry.bind("<FocusIn>", self.on_focus_in)
+        self.time_entry.bind("<FocusOut>", self.on_focus_out)
+        # self.time_entry.bind("<KeyRelease>", self.on_key_release)
 
         # Packing
         self.title_entry.pack()
@@ -164,13 +170,14 @@ class TimerRow(customtkinter.CTkFrame):
         return total
 
     def update_label(self):
-        """Converts remaining to digital time and then displays it on a label"""
+        """Displays entry time and saves last entry text tick"""
         rounded_remaining = math.ceil(self.remaining)
         text = format_time(rounded_remaining)
         self.label.configure(text=text)
 
         entry_state = self.time_entry.cget("state")
         self.time_entry.configure(state="normal")
+        self.last_input = text
         self.time_entry.set(text)
         self.time_entry.configure(state=entry_state)
 
@@ -183,3 +190,22 @@ class TimerRow(customtkinter.CTkFrame):
         self.deadline = time.monotonic() + seconds
         self.set_timer_state("running")
         self.countdown()
+
+    def on_focus_in(self, event):
+        """On focus in deletes entry text if conditions are met"""
+        if self.timer_state != "running":
+            if self.time_entry.get() == self.last_input:
+                self.time_entry.delete(0, "end")
+
+    def on_focus_out(self, event):
+        """On focus out restores entry text"""
+        if (
+            self.timer_state != "running"
+            and not self.time_entry.get()
+            and self.last_input
+        ):
+            self.time_entry.set(self.last_input)
+
+    # def on_key_release(self, event):
+    #     print(self.timer_state)
+    #     print(self.time_entry.get())
