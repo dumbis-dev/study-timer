@@ -18,6 +18,8 @@ STATE_DICT = {
     "finished": "Restart",
 }
 
+ERROR_COLOR = "red"
+
 
 def format_time(rounded_remaining):
     """Formats remaining seconds to a text"""
@@ -61,9 +63,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.time_entry = customtkinter.CTkEntry(
             self, placeholder_text="Set your time here", justify="center"
         )
-        self.label = customtkinter.CTkLabel(
-            self, text="", corner_radius=8, border_width=2
-        )
+        self.normal_text_color = self.time_entry.cget("text_color")
         self.button = customtkinter.CTkButton(
             self, text="", command=self.on_button_click
         )
@@ -78,7 +78,6 @@ class TimerRow(customtkinter.CTkFrame):
         # Packing
         self.title_entry.pack()
         self.time_entry.pack()
-        self.label.pack()
         self.button.pack()
 
     def set_timer_state(self, new_state):
@@ -179,7 +178,6 @@ class TimerRow(customtkinter.CTkFrame):
         """Displays entry time and saves last entry text tick"""
         rounded_remaining = math.ceil(self.remaining)
         text = format_time(rounded_remaining)
-        self.label.configure(text=text)
 
         entry_state = self.time_entry.cget("state")
         self.time_entry.configure(state="normal")
@@ -189,7 +187,13 @@ class TimerRow(customtkinter.CTkFrame):
 
     def show_error(self, message):
         """Updates label with error text"""
-        self.label.configure(text=message, text_color="red")
+        self.error_shown = True
+        self.time_entry.configure(text_color=ERROR_COLOR)
+        self.time_entry.set(message)
+
+    def clear_error(self):
+        self.error_shown = False
+        self.time_entry.configure(text_color=self.normal_text_color)
 
     def start_ticking(self, seconds):
         """Saves new deadline and starts timer from the last saved remaining"""
@@ -200,7 +204,8 @@ class TimerRow(customtkinter.CTkFrame):
     def on_focus_in(self, event):
         """On focus in deletes entry text if conditions are met"""
         if self.timer_state != "running":
-            if self.time_entry.get() == self.last_input:
+            if self.time_entry.get() == self.last_input or self.error_shown:
+                self.clear_error()
                 self.time_entry.delete(0, "end")
 
     def on_focus_out(self, event):
@@ -216,7 +221,9 @@ class TimerRow(customtkinter.CTkFrame):
     def is_entry_edited(self):
         """Checks if entry has been edited or not"""
         text = self.time_entry.get()
-        if self.timer_state != "running" and text and text != self.last_input:
+        if self.error_shown:
+            return False
+        elif self.timer_state != "running" and text and text != self.last_input:
             return True
         else:
             return False
@@ -235,5 +242,6 @@ class TimerRow(customtkinter.CTkFrame):
     def on_escape_press(self, event):
         """Shortcut for restoring original last input when editing"""
         if self.timer_state != "running":
+            self.clear_error()
             self.time_entry.set(self.last_input)
             self.refresh_button()
