@@ -57,6 +57,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.timer_state = None
         self.last_input = ""
         self.error_shown = False
+        self.ringing = False
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
@@ -70,10 +71,11 @@ class TimerRow(customtkinter.CTkFrame):
         self.set_timer_state("idle")
 
         # Bindings
-        self.time_entry.bind("<FocusIn>", self.on_focus_in)
+        # self.time_entry.bind("<FocusIn>", self.on_focus_in)
         self.time_entry.bind("<FocusOut>", self.on_focus_out)
         self.time_entry.bind("<KeyRelease>", self.on_key_release)
         self.time_entry.bind("<Escape>", self.on_escape_press)
+        self.time_entry.bind("<Button-1>", self.on_click)
 
         # Packing
         self.title_entry.pack()
@@ -84,6 +86,9 @@ class TimerRow(customtkinter.CTkFrame):
         """Decides if entry is editable or not and changes button accordingly"""
         if new_state == "running":
             self.time_entry.configure(state="disabled")
+        elif new_state == "finished":
+            self.time_entry.configure(state="disabled")
+            self.start_alarm()
         else:
             self.time_entry.configure(state="normal")
         self.timer_state = new_state
@@ -202,10 +207,11 @@ class TimerRow(customtkinter.CTkFrame):
         """Saves new deadline and starts timer from the last saved remaining"""
         self.deadline = time.monotonic() + seconds
         self.clear_error()
+        self.stop_alarm()
         self.set_timer_state("running")
         self.countdown()
 
-    def on_focus_in(self, event):
+    def clear_for_editing(self):
         """On focus in deletes entry text if conditions are met"""
         if self.timer_state != "running":
             if self.time_entry.get() == self.last_input or self.error_shown:
@@ -249,3 +255,25 @@ class TimerRow(customtkinter.CTkFrame):
             self.clear_error()
             self.time_entry.set(self.last_input)
             self.refresh_button()
+
+    def on_click(self, event):
+        """Decides if clicking on entry should count"""
+        if self.timer_state == "running":
+            return "break"
+        if self.ringing:
+            self.stop_alarm()
+            return "break"
+        else:
+            self.clear_for_editing()
+
+    def start_alarm(self):
+        """Starts alarm"""
+        self.ringing = True
+        print("alarm on")
+
+    def stop_alarm(self):
+        """Stops the alarm"""
+        if self.ringing:
+            self.ringing = False
+            self.time_entry.configure(state="normal")
+            print("alarm off")
