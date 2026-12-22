@@ -121,7 +121,7 @@ class TimerRow(customtkinter.CTkFrame):
     def pause(self):
         """Pauses timer and saves time left"""
         self.remaining = max(0, self.deadline - time.monotonic())
-        self.update_label()
+        self.update_entry()
         self.after_cancel(self.timer_id)
         self.set_timer_state("paused")
 
@@ -140,11 +140,11 @@ class TimerRow(customtkinter.CTkFrame):
 
         if self.remaining <= 0:
             self.remaining = 0
-            self.update_label()
+            self.update_entry()
             self.set_timer_state("finished")
             return
 
-        self.update_label()
+        self.update_entry()
         self.timer_id = self.after(200, self.countdown)
 
     def get_total_seconds(self):
@@ -174,7 +174,7 @@ class TimerRow(customtkinter.CTkFrame):
             raise ValueError("Maximum time is 99:59:59")
         return total
 
-    def update_label(self):
+    def update_entry(self):
         """Displays entry time and saves last entry text tick"""
         rounded_remaining = math.ceil(self.remaining)
         text = format_time(rounded_remaining)
@@ -186,18 +186,22 @@ class TimerRow(customtkinter.CTkFrame):
         self.time_entry.configure(state=entry_state)
 
     def show_error(self, message):
-        """Updates label with error text"""
+        """Updates entry with error text"""
         self.error_shown = True
         self.time_entry.configure(text_color=ERROR_COLOR)
         self.time_entry.set(message)
+        self.refresh_button()
 
     def clear_error(self):
+        """Clears shown error"""
         self.error_shown = False
         self.time_entry.configure(text_color=self.normal_text_color)
+        self.refresh_button()
 
     def start_ticking(self, seconds):
         """Saves new deadline and starts timer from the last saved remaining"""
         self.deadline = time.monotonic() + seconds
+        self.clear_error()
         self.set_timer_state("running")
         self.countdown()
 
