@@ -50,6 +50,8 @@ def format_time(rounded_remaining):
 class TimerRow(customtkinter.CTkFrame):
     """Frame that holds timer."""
 
+    ring_count = 0
+
     def __init__(self, master):
         """Initializing the class attributes."""
         super().__init__(master)
@@ -273,18 +275,23 @@ class TimerRow(customtkinter.CTkFrame):
 
     def start_alarm(self):
         """Starts alarm"""
+        TimerRow.ring_count += 1
         self.ringing = True
-        winsound.PlaySound(
-            str(ALARM_PATH),
-            winsound.SND_FILENAME
-            | winsound.SND_LOOP
-            | winsound.SND_ASYNC
-            | winsound.SND_NODEFAULT,
-        )
+        if TimerRow.ring_count == 1:
+            winsound.PlaySound(
+                str(ALARM_PATH),
+                winsound.SND_FILENAME
+                | winsound.SND_LOOP
+                | winsound.SND_ASYNC
+                | winsound.SND_NODEFAULT,
+            )
 
     def stop_alarm(self):
         """Stops the alarm"""
-        if self.ringing:
-            self.ringing = False
-            self.time_entry.configure(state="normal")
+        if not self.ringing:
+            return
+        TimerRow.ring_count -= 1
+        self.ringing = False
+        self.time_entry.configure(state="normal")
+        if TimerRow.ring_count == 0:
             winsound.PlaySound(None, 0)
