@@ -2,6 +2,8 @@ import customtkinter
 import time
 import math
 import re
+import winsound
+from pathlib import Path
 
 BARE_NUMBER = r"\d+"
 FULL_INPUT = (
@@ -19,6 +21,9 @@ STATE_DICT = {
 }
 
 ERROR_COLOR = "red"
+
+HERE = Path(__file__).parent
+ALARM_PATH = HERE / "sounds" / "alarm.wav"
 
 
 def format_time(rounded_remaining):
@@ -269,11 +274,17 @@ class TimerRow(customtkinter.CTkFrame):
     def start_alarm(self):
         """Starts alarm"""
         self.ringing = True
-        print("alarm on")
+        winsound.PlaySound(
+            str(ALARM_PATH),
+            winsound.SND_FILENAME
+            | winsound.SND_LOOP
+            | winsound.SND_ASYNC
+            | winsound.SND_NODEFAULT,
+        )
 
     def stop_alarm(self):
         """Stops the alarm"""
         if self.ringing:
             self.ringing = False
             self.time_entry.configure(state="normal")
-            print("alarm off")
+            winsound.PlaySound(None, 0)
