@@ -52,7 +52,7 @@ class TimerRow(customtkinter.CTkFrame):
 
     ring_count = 0
 
-    def __init__(self, master):
+    def __init__(self, master, remove_timer):
         """Initializing the class attributes."""
         super().__init__(master)
 
@@ -65,6 +65,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.last_input = ""
         self.error_shown = False
         self.ringing = False
+        self.on_destroy = remove_timer
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
@@ -75,6 +76,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.button = customtkinter.CTkButton(
             self, text="", command=self.on_button_click
         )
+        self.button2 = customtkinter.CTkButton(self, text="X", command=self.delete_row)
         self.set_timer_state("idle")
 
         # Bindings
@@ -88,6 +90,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.title_entry.pack()
         self.time_entry.pack()
         self.button.pack()
+        self.button2.pack()
 
     def set_timer_state(self, new_state):
         """Decides if entry is editable or not and changes button accordingly"""
@@ -295,3 +298,10 @@ class TimerRow(customtkinter.CTkFrame):
         self.time_entry.configure(state="normal")
         if TimerRow.ring_count == 0:
             winsound.PlaySound(None, 0)
+
+    def delete_row(self):
+        if self.timer_id:
+            self.after_cancel(self.timer_id)
+        self.stop_alarm()
+        self.destroy()
+        self.on_destroy()

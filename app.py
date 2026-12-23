@@ -28,6 +28,9 @@ class App(customtkinter.CTk):
         if self.timer_count >= App.MAX_TIMERS:
             return
 
-        row = TimerRow(self.timer_frame)
+        row = TimerRow(self.timer_frame, self.remove_timer)
         row.pack()
         self.timer_count += 1
+
+    def remove_timer(self):
+        self.timer_count -= 1
