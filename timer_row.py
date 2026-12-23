@@ -76,7 +76,9 @@ class TimerRow(customtkinter.CTkFrame):
         self.button = customtkinter.CTkButton(
             self, text="", command=self.on_button_click
         )
-        self.button2 = customtkinter.CTkButton(self, text="X", command=self.delete_row)
+        self.delete_button = customtkinter.CTkButton(
+            self, text="X", command=self.delete_row
+        )
         self.set_timer_state("idle")
 
         # Bindings
@@ -90,7 +92,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.title_entry.pack()
         self.time_entry.pack()
         self.button.pack()
-        self.button2.pack()
+        self.delete_button.pack()
 
     def set_timer_state(self, new_state):
         """Decides if entry is editable or not and changes button accordingly"""
@@ -300,6 +302,7 @@ class TimerRow(customtkinter.CTkFrame):
             winsound.PlaySound(None, 0)
 
     def delete_row(self):
+        """Deletes row"""
         if self.timer_id:
             self.after_cancel(self.timer_id)
         self.stop_alarm()
