@@ -4,6 +4,7 @@ import math
 import re
 import winsound
 from pathlib import Path
+from PIL import Image
 
 BARE_NUMBER = r"\d+"
 FULL_INPUT = (
@@ -14,23 +15,26 @@ SECONDS_PER_UNIT = {"h": 3600, "m": 60, "s": 1}
 MAX_SECONDS = 99 * 3600 + 59 * 60 + 59
 
 STATE_DICT = {
-    "idle": "Start",
-    "running": "Pause",
-    "paused": "Resume",
-    "finished": "Restart",
+    "idle": "START",
+    "running": "PAUSE",
+    "paused": "RESUME",
+    "finished": "RESTART",
 }
 
 ERROR_COLOR = "red"
 
 HERE = Path(__file__).parent
 ALARM_PATH = HERE / "sounds" / "alarm.wav"
+DELETE_ICON = HERE / "icons" / "delete.png"
 
 
 TIME_ENTRY_HEIGHT = 36
 
 TIME_FONT = ("Noto Sans JP Black", 28)
 TITLE_FONT = ("Noto Sans JP", 13)
-BUTTON_FONT = ("Noto Sans JP Medium", 18)
+BUTTON_FONT = ("Segoe UI", 14, "bold")
+BUTTON_COLOR = "#2E9E4F"
+BUTTON_HOVER_COLOR = "#1F6A34"
 
 
 def format_time(rounded_remaining):
@@ -61,7 +65,7 @@ class TimerRow(customtkinter.CTkFrame):
 
     def __init__(self, master, remove_timer):
         """Initializing the class attributes."""
-        super().__init__(master)
+        super().__init__(master, fg_color="transparent")
 
         # Attributes
         self.deadline = 0
@@ -74,9 +78,20 @@ class TimerRow(customtkinter.CTkFrame):
         self.ringing = False
         self.on_destroy = remove_timer
 
+        # Icons
+        self.delete_icon = customtkinter.CTkImage(
+            light_image=Image.open(DELETE_ICON),
+            size=(20, 20),
+        )
+
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(
-            self, placeholder_text="Title", justify="center", font=TITLE_FONT
+            self,
+            placeholder_text="Title",
+            justify="center",
+            font=TITLE_FONT,
+            fg_color="transparent",
+            border_width=0,
         )
         self.time_entry = customtkinter.CTkEntry(
             self,
@@ -84,6 +99,8 @@ class TimerRow(customtkinter.CTkFrame):
             justify="center",
             font=TIME_FONT,
             height=TIME_ENTRY_HEIGHT,
+            fg_color="transparent",
+            border_width=0,
         )
         self.normal_text_color = self.time_entry.cget("text_color")
         self.button = customtkinter.CTkButton(
@@ -91,15 +108,30 @@ class TimerRow(customtkinter.CTkFrame):
             text="",
             command=self.on_button_click,
             font=BUTTON_FONT,
-        )
-        self.delete_button = customtkinter.CTkButton(
-            self, text="X", command=self.delete_row
+            fg_color=BUTTON_COLOR,
+            hover_color=BUTTON_HOVER_COLOR,
+            width=85,
+            height=20,
+            corner_radius=20,
         )
         self.set_timer_state("idle")
 
+        self.delete_button = customtkinter.CTkButton(
+            self,
+            text="",
+            image=self.delete_icon,
+            fg_color="transparent",
+            hover=False,
+            width=20,
+            height=20,
+            command=self.delete_row,
+        )
+
         # Grid Layout
         self.grid_columnconfigure(0, weight=1)
-        self.title_entry.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+        self.title_entry.grid(
+            row=0, column=0, padx=5, pady=5, sticky="ew", columnspan=2
+        )
         self.delete_button.grid(row=0, column=1, padx=5, pady=5)
         self.time_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
         self.button.grid(row=2, column=0, padx=5, pady=5, columnspan=2)
@@ -270,7 +302,7 @@ class TimerRow(customtkinter.CTkFrame):
     def refresh_button(self):
         """Refreshes button if the entry has been edited"""
         if self.is_entry_edited():
-            self.button.configure(text="Start")
+            self.button.configure(text=STATE_DICT["idle"])
         else:
             self.button.configure(text=STATE_DICT[self.timer_state])
 

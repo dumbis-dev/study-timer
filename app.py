@@ -1,14 +1,25 @@
 import customtkinter
 from timer_row import TimerRow
+from pathlib import Path
+from PIL import Image
+
+HERE = Path(__file__).parent
+PLUS_ICON = HERE / "icons" / "plus.png"
 
 
 class App(customtkinter.CTk):
     """Window for the app"""
 
-    MAX_TIMERS = 3
+    MAX_TIMERS = 10
 
     def __init__(self):
         super().__init__()
+
+        # Icons
+        self.plus_icon = customtkinter.CTkImage(
+            light_image=Image.open(PLUS_ICON),
+            size=(20, 20),
+        )
 
         self.title("Study Timer")
         self.minsize(360, 0)
@@ -18,9 +29,18 @@ class App(customtkinter.CTk):
         )
         self.timer_frame.pack(fill="x")
 
-        self.button = customtkinter.CTkButton(self, text="+", command=self.add_timer)
-        self.button.pack()
-        # grid(row=0, column=0, padx=20, pady=20)
+        # Buttons
+        self.plus_button = customtkinter.CTkButton(
+            self,
+            text="",
+            image=self.plus_icon,
+            fg_color="transparent",
+            hover=False,
+            width=20,
+            height=20,
+            command=self.add_timer,
+        )
+        self.plus_button.pack()
 
         self.timer_count = 0
 
