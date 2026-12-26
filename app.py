@@ -49,10 +49,10 @@ class App(customtkinter.CTk):
             return
 
         row = TimerRow(self.timer_frame, self.remove_timer)
-        row.pack(pady=10, fill="x")
+        row.pack(pady=(10, 0), fill="x")
         self.timer_count += 1
         if self.timer_count == 1:
-            self.timer_frame.pack(padx=10, pady=10, fill="x", before=self.plus_button)
+            self.timer_frame.pack(padx=10, pady=0, fill="x", before=self.plus_button)
         self.update_idletasks()
 
     def remove_timer(self):

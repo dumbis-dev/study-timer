@@ -37,6 +37,7 @@ BUTTON_COLOR = "#2E9E4F"
 BUTTON_HOVER_COLOR = "#1F6A34"
 ROW_COLOR = ("#FFFFFF", "#2B2B2B")
 TITLE_COLOR = ("#4A5A6A", "#A9B7C4")
+FLASH_COLOR = ("#D32F2F", "#FF6B6B")
 
 
 def format_time(rounded_remaining):
@@ -79,6 +80,7 @@ class TimerRow(customtkinter.CTkFrame):
         self.error_shown = False
         self.ringing = False
         self.on_destroy = remove_timer
+        self.flash_id = None
 
         # Icons
         self.delete_icon = customtkinter.CTkImage(
@@ -336,6 +338,7 @@ class TimerRow(customtkinter.CTkFrame):
         """Starts alarm"""
         TimerRow.ring_count += 1
         self.ringing = True
+        self.flash_alarm()
         if TimerRow.ring_count == 1:
             winsound.PlaySound(
                 str(ALARM_PATH),
@@ -351,6 +354,8 @@ class TimerRow(customtkinter.CTkFrame):
             return
         TimerRow.ring_count -= 1
         self.ringing = False
+        self.after_cancel(self.flash_id)
+        self.time_entry.configure(text_color=self.normal_text_color)
         self.time_entry.configure(state="normal")
         if TimerRow.ring_count == 0:
             winsound.PlaySound(None, 0)
@@ -362,3 +367,12 @@ class TimerRow(customtkinter.CTkFrame):
         self.stop_alarm()
         self.destroy()
         self.on_destroy()
+
+    def flash_alarm(self):
+        """Makes entry flash red and white during alarm"""
+        if self.time_entry.cget("text_color") == self.normal_text_color:
+            self.time_entry.configure(text_color=FLASH_COLOR)
+        else:
+            self.time_entry.configure(text_color=self.normal_text_color)
+
+        self.flash_id = self.after(500, self.flash_alarm)
