@@ -6,16 +6,14 @@ from PIL import Image
 HERE = Path(__file__).parent
 PLUS_ICON = HERE / "icons" / "plus.png"
 
-WINDOW_COLOR = ("#EBEBEB", "#242424")
-
 
 class App(customtkinter.CTk):
     """Window for the app"""
 
-    MAX_TIMERS = 2
+    MAX_TIMERS = 5
 
     def __init__(self):
-        super().__init__(fg_color=WINDOW_COLOR)
+        super().__init__()
 
         # Icons
         self.plus_icon = customtkinter.CTkImage(
@@ -35,7 +33,7 @@ class App(customtkinter.CTk):
             self,
             text="",
             image=self.plus_icon,
-            fg_color=WINDOW_COLOR,
+            fg_color="transparent",
             hover=False,
             width=20,
             height=20,
