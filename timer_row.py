@@ -31,10 +31,12 @@ DELETE_ICON = HERE / "icons" / "delete.png"
 TIME_ENTRY_HEIGHT = 36
 
 TIME_FONT = ("Noto Sans JP Black", 28)
-TITLE_FONT = ("Noto Sans JP", 13)
+TITLE_FONT = ("Noto Sans JP SemiBold", 13)
 BUTTON_FONT = ("Segoe UI", 14, "bold")
 BUTTON_COLOR = "#2E9E4F"
 BUTTON_HOVER_COLOR = "#1F6A34"
+ROW_COLOR = ("#FFFFFF", "#2B2B2B")
+TITLE_COLOR = ("#4A5A6A", "#A9B7C4")
 
 
 def format_time(rounded_remaining):
@@ -65,7 +67,7 @@ class TimerRow(customtkinter.CTkFrame):
 
     def __init__(self, master, remove_timer):
         """Initializing the class attributes."""
-        super().__init__(master, fg_color="transparent")
+        super().__init__(master, fg_color=ROW_COLOR, corner_radius=0)
 
         # Attributes
         self.deadline = 0
@@ -92,6 +94,7 @@ class TimerRow(customtkinter.CTkFrame):
             font=TITLE_FONT,
             fg_color="transparent",
             border_width=0,
+            text_color=TITLE_COLOR,
         )
         self.time_entry = customtkinter.CTkEntry(
             self,
@@ -130,11 +133,13 @@ class TimerRow(customtkinter.CTkFrame):
         # Grid Layout
         self.grid_columnconfigure(0, weight=1)
         self.title_entry.grid(
-            row=0, column=0, padx=5, pady=5, sticky="ew", columnspan=2
+            row=0, column=0, padx=20, pady=(20, 5), sticky="ew", columnspan=2
         )
-        self.delete_button.grid(row=0, column=1, padx=5, pady=5)
-        self.time_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
-        self.button.grid(row=2, column=0, padx=5, pady=5, columnspan=2)
+        self.delete_button.grid(row=0, column=1, padx=5, pady=10)
+        self.time_entry.grid(
+            row=1, column=0, padx=20, pady=5, sticky="ew", columnspan=2
+        )
+        self.button.grid(row=2, column=0, padx=20, pady=(5, 20), columnspan=2)
 
         # Bindings
         # self.time_entry.bind("<FocusIn>", self.on_focus_in)
@@ -223,21 +228,21 @@ class TimerRow(customtkinter.CTkFrame):
             total = int(text) * 60
         else:
             if not re.fullmatch(FULL_INPUT, text, re.IGNORECASE):
-                raise ValueError("Try 25, 1h20m or 10min 30s")
+                raise ValueError("Try 25 or 1h20m")
 
             total = 0
             seen = set()
             for number, unit_word in re.findall(ONE_PIECE, text, re.IGNORECASE):
                 unit = unit_word[0].lower()
                 if unit in seen:
-                    raise ValueError("Use each unit only once")
+                    raise ValueError("Each unit once")
                 seen.add(unit)
                 total += int(number) * SECONDS_PER_UNIT[unit]
 
         if total == 0:
-            raise ValueError("No time was set.")
+            raise ValueError("No time set")
         if total > MAX_SECONDS:
-            raise ValueError("Maximum time is 99:59:59")
+            raise ValueError("Max 99:59:59")
         return total
 
     def update_entry(self):
