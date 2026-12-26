@@ -81,18 +81,19 @@ class TimerRow(customtkinter.CTkFrame):
         )
         self.set_timer_state("idle")
 
+        # Grid Layout
+        self.grid_columnconfigure(0, weight=1)
+        self.title_entry.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+        self.time_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew")
+        self.button.grid(row=1, column=1, padx=5, pady=5)
+        self.delete_button.grid(row=0, column=1, padx=5, pady=5)
+
         # Bindings
         # self.time_entry.bind("<FocusIn>", self.on_focus_in)
         self.time_entry.bind("<FocusOut>", self.on_focus_out)
         self.time_entry.bind("<KeyRelease>", self.on_key_release)
         self.time_entry.bind("<Escape>", self.on_escape_press)
         self.time_entry.bind("<Button-1>", self.on_click)
-
-        # Packing
-        self.title_entry.pack()
-        self.time_entry.pack()
-        self.button.pack()
-        self.delete_button.pack()
 
     def set_timer_state(self, new_state):
         """Decides if entry is editable or not and changes button accordingly"""

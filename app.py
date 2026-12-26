@@ -16,10 +16,11 @@ class App(customtkinter.CTk):
         self.timer_frame = customtkinter.CTkFrame(
             self, width=0, height=0, fg_color="transparent"
         )
-        self.timer_frame.pack()
+        self.timer_frame.pack(fill="x")
 
         self.button = customtkinter.CTkButton(self, text="+", command=self.add_timer)
         self.button.pack()
+        # grid(row=0, column=0, padx=20, pady=20)
 
         self.timer_count = 0
 
@@ -29,7 +30,7 @@ class App(customtkinter.CTk):
             return
 
         row = TimerRow(self.timer_frame, self.remove_timer)
-        row.pack()
+        row.pack(fill="x")
         self.timer_count += 1
 
     def remove_timer(self):
