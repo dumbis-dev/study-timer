@@ -68,7 +68,11 @@ class TimerRow(customtkinter.CTkFrame):
         self.on_destroy = remove_timer
 
         # Entries, labels, buttons
-        self.title_entry = customtkinter.CTkEntry(self, placeholder_text="Title")
+        self.title_entry = customtkinter.CTkEntry(
+            self,
+            placeholder_text="Title",
+            justify="center",
+        )
         self.time_entry = customtkinter.CTkEntry(
             self, placeholder_text="Set your time here", justify="center"
         )
@@ -84,9 +88,9 @@ class TimerRow(customtkinter.CTkFrame):
         # Grid Layout
         self.grid_columnconfigure(0, weight=1)
         self.title_entry.grid(row=0, column=0, padx=5, pady=5, sticky="ew")
-        self.time_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew")
-        self.button.grid(row=1, column=1, padx=5, pady=5)
         self.delete_button.grid(row=0, column=1, padx=5, pady=5)
+        self.time_entry.grid(row=1, column=0, padx=5, pady=5, sticky="ew", columnspan=2)
+        self.button.grid(row=2, column=0, padx=5, pady=5, columnspan=2)
 
         # Bindings
         # self.time_entry.bind("<FocusIn>", self.on_focus_in)
