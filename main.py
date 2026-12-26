@@ -2,7 +2,7 @@ import customtkinter
 from timer_row import TimerRow
 from app import App
 
-# customtkinter.set_appearance_mode("system")
+customtkinter.set_appearance_mode("light")
 
 if __name__ == "__main__":
 

@@ -26,6 +26,13 @@ HERE = Path(__file__).parent
 ALARM_PATH = HERE / "sounds" / "alarm.wav"
 
 
+TIME_ENTRY_HEIGHT = 36
+
+TIME_FONT = ("Noto Sans JP Black", 28)
+TITLE_FONT = ("Noto Sans JP", 13)
+BUTTON_FONT = ("Noto Sans JP Medium", 18)
+
+
 def format_time(rounded_remaining):
     """Formats remaining seconds to a text"""
     parts = []
@@ -69,16 +76,21 @@ class TimerRow(customtkinter.CTkFrame):
 
         # Entries, labels, buttons
         self.title_entry = customtkinter.CTkEntry(
-            self,
-            placeholder_text="Title",
-            justify="center",
+            self, placeholder_text="Title", justify="center", font=TITLE_FONT
         )
         self.time_entry = customtkinter.CTkEntry(
-            self, placeholder_text="Set your time here", justify="center"
+            self,
+            placeholder_text="Set your time here",
+            justify="center",
+            font=TIME_FONT,
+            height=TIME_ENTRY_HEIGHT,
         )
         self.normal_text_color = self.time_entry.cget("text_color")
         self.button = customtkinter.CTkButton(
-            self, text="", command=self.on_button_click
+            self,
+            text="",
+            command=self.on_button_click,
+            font=BUTTON_FONT,
         )
         self.delete_button = customtkinter.CTkButton(
             self, text="X", command=self.delete_row
