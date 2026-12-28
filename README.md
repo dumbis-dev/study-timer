@@ -7,6 +7,12 @@ A small, always-on-top desktop timer for study sessions, written in Python with 
   <img src="screenshots/light.png" alt="Study Timer in light mode" width="45%">
 </p>
 
+## Download
+
+Windows users can get the latest build from the [Releases page](https://github.com/dumbis-dev/study-timer/releases/latest). Download the zip, unzip the whole folder and run `StudyTimer.exe`. No Python needed.
+
+Windows may show a "Windows protected your PC" warning because the app isn't code-signed. Choose "More info" and then "Run anyway" if you trust it.
+
 ## Features
 
 - **Always on top**, so the timer stays visible while you work.
@@ -17,7 +23,7 @@ A small, always-on-top desktop timer for study sessions, written in Python with 
 - **Friendly error messages** for invalid input, shown right in the time field.
 - **Light and dark mode.**
 
-## Setup (Windows)
+## Run from source (Windows)
 
 The alarm uses Python's `winsound` module, so the app currently runs on **Windows only**.
 
@@ -76,7 +82,8 @@ study-timer/
 ├── sounds/          # alarm sound
 ├── icons/           # + and X icons
 ├── screenshots/     # images used in this README
-└── requirements.txt
+├── requirements.txt
+└── StudyTimer.spec  # PyInstaller build settings
 ```
 
 ## Known issues
